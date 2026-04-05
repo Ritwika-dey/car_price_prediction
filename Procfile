@@ -1,1 +1,1 @@
-web: python app.py
+web: python train_model.py && gunicorn app:app
