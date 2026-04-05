@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarPrice — Used Car Valuation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0b0c0e;
+      --surface:  #141518;
+      --card:     #1b1d22;
+      --border:   #2a2d35;
+      --accent:   #f0c040;
+      --accent2:  #e05c2a;
+      --text:     #eeeef0;
+      --muted:    #7a7d88;
+      --success:  #3ddc84;
+      --radius:   14px;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 400;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background grain ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem; font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: .3rem .9rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 5rem 1rem 3rem;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: .78rem; font-weight: 500; letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      max-width: 680px; margin: 0 auto 1rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 500px; margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── Main layout ── */
+    .container {
+      position: relative; z-index: 1;
+      max-width: 860px; margin: 0 auto;
+      padding: 0 1.5rem 5rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-title {
+      font-family: var(--font-head);
+      font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .card-title::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+
+    /* ── Grid ── */
+    .grid { display: grid; gap: 1.1rem; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      header { padding: 1rem 1.2rem; }
+      .card  { padding: 1.4rem 1.2rem; }
+    }
+
+    /* ── Form controls ── */
+    .field label {
+      display: block;
+      font-size: .78rem; font-weight: 500;
+      color: var(--muted);
+      margin-bottom: .45rem;
+      text-transform: uppercase; letter-spacing: .6px;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: .95rem;
+      padding: .7rem 1rem;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240,192,64,.12);
+    }
+    .field input::placeholder { color: var(--muted); opacity: .7; }
+
+    /* Custom select arrow */
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '▾';
+      position: absolute; right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+      font-size: .9rem;
+    }
+
+    /* Range slider */
+    .range-row { display: flex; align-items: center; gap: .8rem; }
+    .range-row input[type=range] {
+      flex: 1; padding: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .range-val {
+      min-width: 72px; text-align: right;
+      font-size: .9rem; font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* ── Predict button ── */
+    .btn-predict {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: #0b0c0e;
+      border: none; border-radius: 12px;
+      font-family: var(--font-head);
+      font-size: 1rem; font-weight: 700;
+      padding: 1rem;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: opacity .2s, transform .15s;
+      margin-top: .6rem;
+    }
+    .btn-predict:hover  { opacity: .9; transform: translateY(-1px); }
+    .btn-predict:active { opacity: 1;  transform: translateY(0); }
+    .btn-predict:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* ── Result panel ── */
+    #result-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.4rem;
+      margin-top: 1.5rem;
+      animation: slideUp .35s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-label {
+      font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: var(--muted); margin-bottom: .6rem;
+    }
+    .result-price {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .result-sub {
+      margin-top: .5rem;
+      color: var(--muted); font-size: .88rem;
+    }
+    .result-meta {
+      margin-top: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: .6rem;
+    }
+    .meta-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .28rem .9rem;
+      font-size: .78rem; color: var(--muted);
+    }
+    .meta-chip strong { color: var(--text); font-weight: 500; }
+
+    /* ── Error ── */
+    .error-box {
+      display: none;
+      background: rgba(224, 92, 42, .1);
+      border: 1px solid var(--accent2);
+      border-radius: 10px;
+      padding: .9rem 1.2rem;
+      color: var(--accent2);
+      font-size: .88rem;
+      margin-top: 1rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: .8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Loader spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #0b0c0e;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle; margin-right: .5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Model accuracy badge ── */
+    .accuracy-strip {
+      display: flex; gap: 1.5rem; justify-content: center;
+      margin: 2rem 0;
+      flex-wrap: wrap;
+    }
+    .acc-item {
+      text-align: center;
+    }
+    .acc-val {
+      font-family: var(--font-head);
+      font-size: 1.6rem; font-weight: 800;
+      color: var(--success);
+    }
+    .acc-key {
+      font-size: .72rem; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--muted);
+      margin-top: .15rem;
+    }
+    .acc-sep {
+      width: 1px; background: var(--border);
+      align-self: stretch;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">Car<span>Price</span></div>
+  <div class="badge">Random Forest · R² 0.94</div>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <span class="hero-eyebrow">AI-Powered Valuation</span>
+  <h1>What's your used car <em>really</em> worth?</h1>
+  <p>Enter the vehicle details below and our trained model will give you an instant market price estimate.</p>
+
+  <div class="accuracy-strip">
+    <div class="acc-item">
+      <div class="acc-val">94.0%</div>
+      <div class="acc-key">R² Accuracy</div>
+    </div>
+    <div class="acc-sep"></div>
+    <div class="acc-item">
+      <div class="acc-val">₹98K</div>
+      <div class="acc-key">Avg Error (MAE)</div>
+    </div>
+    <div class="acc-sep"></div>
+    <div class="acc-item">
+      <div class="acc-val">15K+</div>
+      <div class="acc-key">Cars Trained On</div>
+    </div>
+  </div>
+</div>
+
+<!-- Form -->
+<div class="container">
+  <form id="predict-form">
+
+    <!-- Car Identity -->
+    <div class="card">
+      <div class="card-title">Vehicle Identity</div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>Car Model</label>
+          <div class="select-wrap">
+            <select name="model" required>
+              <option value="" disabled selected>Select model…</option>
+              {% for m in car_models %}
+              <option value="{{ m }}">{{ m }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Vehicle Age (years)</label>
+          <div class="range-row">
+            <input type="range" name="vehicle_age" min="1" max="30" value="5"
+                   oninput="this.nextElementSibling.textContent = this.value + ' yr'" />
+            <span class="range-val">5 yr</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Usage -->
+    <div class="card">
+      <div class="card-title">Usage & Ownership</div>
+      <div class="grid grid-3">
+        <div class="field">
+          <label>KM Driven</label>
+          <input type="number" name="km_driven" placeholder="e.g. 45000" min="100" max="600000" required />
+        </div>
+        <div class="field">
+          <label>Seller Type</label>
+          <div class="select-wrap">
+            <select name="seller_type" required>
+              <option value="" disabled selected>Select…</option>
+              <option>Individual</option>
+              <option>Dealer</option>
+              <option>Trustmark Dealer</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Seats</label>
+          <div class="select-wrap">
+            <select name="seats" required>
+              <option value="" disabled selected>Select…</option>
+              <option>2</option><option>4</option>
+              <option selected>5</option><option>6</option>
+              <option>7</option><option>8</option><option>9</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engine & Drive -->
+    <div class="card">
+      <div class="card-title">Engine & Drivetrain</div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label>Fuel Type</label>
+          <div class="select-wrap">
+            <select name="fuel_type" required>
+              <option value="" disabled selected>Select…</option>
+              <option>Petrol</option>
+              <option>Diesel</option>
+              <option>CNG</option>
+              <option>LPG</option>
+              <option>Electric</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Transmission</label>
+          <div class="select-wrap">
+            <select name="transmission_type" required>
+              <option value="" disabled selected>Select…</option>
+              <option>Manual</option>
+              <option>Automatic</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Engine (cc)</label>
+          <input type="number" name="engine" placeholder="e.g. 1197" min="100" max="6000" required />
+        </div>
+        <div class="field">
+          <label>Max Power (bhp)</label>
+          <input type="number" name="max_power" placeholder="e.g. 82.0" step="0.01" min="20" max="800" required />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Mileage (km/l)</label>
+          <div class="range-row">
+            <input type="range" name="mileage" min="5" max="50" value="18" step="0.1"
+                   oninput="this.nextElementSibling.textContent = (+this.value).toFixed(1) + ' km/l'" />
+            <span class="range-val">18.0 km/l</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="btn-predict" id="submit-btn">
+      Estimate Price
+    </button>
+  </form>
+
+  <!-- Error -->
+  <div class="error-box" id="error-box"></div>
+
+  <!-- Result -->
+  <div id="result-panel">
+    <div class="result-label">Estimated Market Price</div>
+    <div class="result-price" id="result-price"></div>
+    <div class="result-sub">Predicted by Random Forest Regressor (R² = 0.94)</div>
+    <div class="result-meta" id="result-meta"></div>
+  </div>
+</div>
+
+<footer>
+  Built with Flask · scikit-learn · CardDekho dataset &nbsp;|&nbsp;
+  For educational purposes only.
+</footer>
+
+<script>
+  const form      = document.getElementById('predict-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const resultPanel = document.getElementById('result-panel');
+  const resultPrice = document.getElementById('result-price');
+  const resultMeta  = document.getElementById('result-meta');
+  const errorBox    = document.getElementById('error-box');
+
+  function fmt(n) {
+    if (n >= 1e7)  return '₹' + (n/1e7).toFixed(2) + ' Cr';
+    if (n >= 1e5)  return '₹' + (n/1e5).toFixed(2) + ' L';
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+    resultPanel.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner"></span>Calculating…';
+
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+
+    try {
+      const res  = await fetch('/predict', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error || 'Unknown error');
+
+      resultPrice.textContent = fmt(data.price);
+
+      resultMeta.innerHTML = `
+        <div class="meta-chip">Model <strong>${payload.model}</strong></div>
+        <div class="meta-chip">Age <strong>${payload.vehicle_age} yr</strong></div>
+        <div class="meta-chip">KM <strong>${Number(payload.km_driven).toLocaleString('en-IN')}</strong></div>
+        <div class="meta-chip">Fuel <strong>${payload.fuel_type}</strong></div>
+        <div class="meta-chip">Gear <strong>${payload.transmission_type}</strong></div>
+        <div class="meta-chip">Seller <strong>${payload.seller_type}</strong></div>
+        <div class="meta-chip">Engine <strong>${payload.engine} cc</strong></div>
+        <div class="meta-chip">Power <strong>${payload.max_power} bhp</strong></div>
+      `;
+
+      resultPanel.style.display = 'block';
+      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    } catch (err) {
+      errorBox.textContent = '⚠ ' + err.message;
+      errorBox.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Estimate Price';
+    }
+  });
+</script>
+</body>
+</html>
